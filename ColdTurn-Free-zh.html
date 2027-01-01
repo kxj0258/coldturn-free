@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; connect-src 'none'; base-uri 'none'; object-src 'none'; img-src data:; form-action 'none'">
+<meta name="techtools-launchpad" content="techtools-launchpad-3093505197c7355bb008843ab8489593">
+<meta name="listedbyagent-verify" content="445813478273897a7989887880b38e83">
+<meta name="indieindex-verify" content="07ac67ef30a9718e9696faed80b30a42">
+<title>ColdTurn | 免费检查 Codex 和 Claude Code 的缓存命中率</title>
+<meta name="description" content="在本机检查一份 JSONL 日志，对比中断前后 Codex 或 Claude Code 的缓存读数。无需注册，无需上传，也可下载免费离线版。">
+<meta property="og:title" content="ColdTurn | 免费检查 Codex 和 Claude Code 的缓存命中率"><meta property="og:description" content="在本机检查一份 JSONL 日志，对比中断前后 Codex 或 Claude Code 的缓存读数。无需注册，无需上传，也可下载免费离线版。"><meta property="og:type" content="website">
+<meta property="og:site_name" content="ColdTurn"><meta property="og:url" content="https://coldturn.loftydahlia2.chatgpt.site/zh"><meta property="og:image" content="https://coldturn.loftydahlia2.chatgpt.site/social-zh.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://coldturn.loftydahlia2.chatgpt.site/zh"><link rel="alternate" hreflang="en" href="https://coldturn.loftydahlia2.chatgpt.site/"><link rel="alternate" hreflang="zh-Hans" href="https://coldturn.loftydahlia2.chatgpt.site/zh">
+<link rel="alternate" hreflang="x-default" href="https://coldturn.loftydahlia2.chatgpt.site/"><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTciIGZpbGw9IiMxMjNkMzQiLz48cGF0aCBkPSJNNDUgMTZIMjlhMTYgMTYgMCAxIDAgMCAzMmg4IiBzdHJva2U9IiNiOGYyOTUiIHN0cm9rZS13aWR0aD0iNiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0yNyAyN2gyM20tOCAwdjE2IiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjUuNSIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==" type="image/svg+xml">
+<style>*{box-sizing:border-box}
+:root{--ink:#103c32;--green:#176545;--muted:#49665b;--line:#c9dacf;--accent:#c5f59b;--paper:#f7f8f2;--serif:Georgia,"Times New Roman",serif}
+body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Arial,"Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+main,.wrap{max-width:1190px;width:90%;margin:auto}
+a{color:var(--green);text-underline-offset:.21em;font-weight:560}
+a:hover{color:#0a4836;text-decoration-thickness:2px}
+header,nav,.brand,.actions,.info,.tabs,.top,footer,.footlinks,.path,.caption{display:flex;align-items:center;gap:1rem}
+header,footer,.info,.top,.caption{justify-content:space-between}header{min-height:80px;border-bottom:1px solid var(--line)}
+.brand{color:var(--ink);font-size:1.58rem;font-weight:730;letter-spacing:-.062em;text-decoration:none;gap:.55rem}
+nav{gap:1.65rem;font-size:.93rem}nav a{color:var(--ink);text-decoration:none}nav a:hover,.brand:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.08;letter-spacing:-.051em;text-wrap:balance}
+h1{font-size:clamp(3.25rem,5.5vw,5rem);font-weight:630;margin:1.1rem 0 1.3rem}
+h1 em{font-family:var(--serif);color:#22794f;font-weight:400}
+h2{font-size:clamp(1.9rem,3.2vw,2.9rem);font-weight:620}h3{font-size:1.3rem;font-weight:660;letter-spacing:-.028em}
+:lang(zh) :is(h1,h2,h3){letter-spacing:-.038em;line-height:1.2;word-break:normal}
+:lang(zh) h1{font-size:clamp(2.85rem,5.1vw,4.25rem)}:lang(zh) h1 em{font-family:inherit;font-style:normal;font-weight:660}
+p,li{color:var(--muted)}small,.small{font-size:.875rem;color:var(--muted);line-height:1.5}
+.kicker{font:.875rem/1.4 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#35604e;font-weight:620;text-transform:uppercase}
+button,.btn{font:inherit;font-weight:620;background:var(--ink);color:white;cursor:pointer;display:inline-flex;gap:.65rem;justify-content:center;align-items:center;border:1px solid transparent;padding:.8rem 1.14rem;border-radius:.62rem;text-decoration:none;line-height:1.35}
+button:hover,.btn:hover{background:#205747;color:#fff}.outline{border-color:#9eb8aa;background:transparent;color:var(--ink)}.outline:hover{background:#e1efdd;color:var(--ink)}
+:focus-visible{outline:3px solid #319f75;outline-offset:3px}
+.actions{margin:1.45rem 0 .8rem;gap:1.2rem;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:1fr 1.03fr;column-gap:5%;align-items:center;padding:clamp(2.7rem,5.7vw,5rem) 0}
+.hero .lead{font-size:1.16rem;max-width:510px;line-height:1.6}
+.path{margin-top:.4rem;gap:.9rem;flex-wrap:wrap;font-size:.91rem}
+.note{color:#8a461a;max-width:500px;font-size:.92rem;margin-top:.45rem}.note:empty{display:none}
+.graph{padding:1.65rem 1.9rem;border-radius:1.45rem;background:radial-gradient(ellipse at right top,#225947,#0b2f27 94%);color:white;box-shadow:0 35px 52px -34px #123d344a;min-width:0}
+.graph .info{font-size:.91rem;color:#e4f6ec;font-weight:520}.badge{border:1px solid #98c5a88f;color:var(--accent);border-radius:2rem;padding:.18rem .68rem;font-variant-numeric:tabular-nums}
+.graph strong{display:block;font-size:clamp(3rem,5vw,4.2rem);line-height:1.08;letter-spacing:-.048em;font-variant-numeric:tabular-nums;font-weight:560;margin-top:.7rem;overflow-wrap:anywhere}
+.graph small{color:#c6dece}.graph p{font-size:.95rem;line-height:1.48;color:#d7ebdf;min-height:3em}
+#plot svg{width:100%;display:block}.tabs{border-top:1px solid #ffffff26;margin-top:1rem;padding-top:1rem;gap:.4rem;flex-wrap:wrap}
+.tabs button{padding:.44rem .71rem;font-size:.9rem;color:#e6f2eb;background:transparent;border:1px solid #c1e0cd3b;border-radius:.57rem;font-weight:520}
+.tabs button[aria-pressed=true]{color:#0e382d;background:var(--accent);font-weight:650}.tabs button:hover{border-color:#b6eea3}
+body.drop .graph{outline:4px dashed #419566;outline-offset:4px}
+#preview-card{margin-left:auto;gap:.42rem}
+#card{width:min(92%,690px);max-height:92dvh;border:1px solid var(--line);padding:clamp(.95rem,3vw,1.6rem);border-radius:1.15rem;background:var(--paper);color:var(--ink);box-shadow:0 14px 68px #09261c5c}
+#card::backdrop{background:#061e18bc}
+#card h2{font-size:1.45rem}#card p{font-size:.93rem}#card .actions{margin:1.05rem 0 0}
+#card-view{width:100%;height:auto;display:block;margin:1rem auto;border-radius:.8rem}
+#close-card{padding:.44rem .8rem;font-size:.92rem}
+#card-msg:not(:empty){margin-top:.8rem;color:#8a461a}
+@media(max-width:550px){#preview-card{margin-left:0}.tabs button{padding-inline:.56rem}}
+.story{display:grid;grid-template-columns:1fr 1.24fr;align-items:center;gap:6%;padding:2.2rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.story h2{font-size:clamp(1.65rem,2.7vw,2.25rem);margin-top:.5rem}
+.story p{margin:0 0 .6rem}.story .actions{margin:0}
+.offer{display:grid;grid-template-columns:.84fr 1.16fr;align-items:center;gap:5%;padding:4.4rem 0}
+.offer h2,.guide h2{margin:.8rem 0 1rem}
+ul{padding-left:1.3rem}li{margin:.5rem 0}li::marker{color:#368450}
+.shot img{display:block;width:100%;border-radius:.75rem;border:1px solid #b4cbbd;box-shadow:0 25px 48px -34px #14382e78}
+.shot{display:block;color:var(--muted);font-size:.9rem;font-weight:480;text-decoration:none}
+.caption{margin-top:.85rem}.caption span:last-child{text-decoration:underline;text-underline-offset:.23em;color:var(--green)}
+.faq{display:grid;grid-template-columns:1fr 1.8fr;gap:2.6rem;padding:3.1rem 0;border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line);padding:1rem 0}details:first-child{padding-top:.2rem}
+summary{font-weight:620;cursor:pointer;font-size:1.07rem}details p{margin-top:.65rem}
+code,.mono{font: .96em/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:var(--ink);background:#e8efe6;padding:.1em .35em;border-radius:.24em}
+footer{border-top:1px solid var(--line);padding:1.5rem 0 2.8rem;font-size:.87rem;color:var(--muted);flex-wrap:wrap}
+footer p{max-width:625px}.footlinks{flex-wrap:wrap}
+.guide{max-width:800px;margin:4rem auto 5rem}
+.guide h1{font-size:clamp(2.45rem,4.8vw,3.75rem)}.guide h2{font-size:clamp(1.65rem,3vw,2.2rem);margin-top:2.3rem;line-height:1.2}
+.guide p{margin:1rem 0;font-size:1.08rem}
+.guide .callout{padding:1.25rem 1.55rem;margin-top:1.75rem;border-radius:.8rem;background:#e7f1df}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:.7rem;background:#fcfdf9}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:.6rem .85rem;border-bottom:1px solid var(--line)}th{font-size:.92rem;background:#e7f1df}tr:last-child td{border-bottom:0}td:first-child,th:first-child{text-align:left}
+.selected{background:#eff6e7;font-weight:620}.compact{max-width:570px;margin:4.2rem auto 6rem}.compact h1{font-size:clamp(2.2rem,4vw,3.2rem)}
+form label{display:block;font-weight:550;margin:.95rem 0 .5rem}input[type=email]{width:100%;border:1px solid #85a795;border-radius:.45rem;padding:.75rem;font:inherit}
+form .agree{font-weight:400;display:flex;align-items:flex-start;gap:.55rem}.agree input{margin:.25rem .2rem 0 0;width:1.16rem;height:1.16rem;flex:none;accent-color:var(--green)}
+form button{margin-top:.75rem}.hidden{display:none}.compact p{margin:1.1rem 0}.nojs{background:#fff6c5;padding:1rem}
+@media(max-width:1020px){.graph{padding:1.4rem}.tabs button{padding:.45rem;font-size:.86rem}.actions{column-gap:.9rem}.hero{column-gap:3.5%}}
+@media(max-width:890px){.hero,.story,.offer,.faq{grid-template-columns:1fr;gap:1.65rem}.hero{padding:2.3rem 0}.story{gap:1rem}.hero .lead{max-width:100%}.graph p{min-height:0}main{max-width:655px}.offer{padding:2.85rem 0}.faq{padding:2rem 0}.story h2{max-width:650px}nav{gap:1rem}.top{flex-wrap:wrap}.guide,.compact{margin:2.6rem auto 4rem}}
+@media(max-width:590px){.brand{font-size:1.35rem;gap:.4rem}.brand svg{width:1.96rem}nav{gap:.92rem;font-size:.87rem}nav .desktop{display:none}header{min-height:67px;gap:.5rem}.hero .lead{font-size:1.04rem}.graph{padding:1.15rem 1rem}.graph strong{font-size:2.85rem}.tabs{gap:.35rem}.tabs button{padding:.4rem .49rem;font-size:.825rem}.graph .info,.caption{font-size:.84rem}.path,.actions{gap:.78rem}.actions a{font-size:.94rem}h1{font-size:clamp(2.72rem,11.4vw,3.5rem)}.guide p{font-size:1rem}.hero{padding-top:1.8rem}.guide .callout{padding:1rem}.kicker{font-size:.83rem}}
+@media(max-width:380px){.tabs button{padding:.36rem .36rem}.actions :is(button,.btn){padding:.72rem .9rem}.graph small,.tabs button{font-size:.8rem}nav{gap:.66rem}.brand{font-size:1.25rem}nav a{font-size:.82rem}}
+
+
+[hidden]{display:none!important}
+</style></head><body><main>
+<header><a href="https://coldturn.loftydahlia2.chatgpt.site/zh?src=offline" class="brand"><svg aria-hidden="true" width="36" height="36" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="17" fill="#123d34"/><path d="M45 16H29a16 16 0 1 0 0 32h8" stroke="#b8f295" stroke-width="6" fill="none"/><path d="M27 27h23m-8 0v16" stroke="white" stroke-width="5.5" fill="none"/></svg>ColdTurn</a>
+<nav><a class="desktop" href="https://coldturn.loftydahlia2.chatgpt.site/zh/cache-hit-calculator?src=offline">计算器</a><a class="desktop" href="https://coldturn.loftydahlia2.chatgpt.site/zh/cache-after-continue?src=offline">读数笔记</a><a href="https://coldturn.loftydahlia2.chatgpt.site/zh?src=offline#personal">个人版 · $9</a><a href="https://coldturn.loftydahlia2.chatgpt.site/?src=offline" lang="en">EN</a></nav></header>
+<section class="hero" id="check">
+<div>
+ <div class="kicker">Codex &nbsp; / &nbsp; Claude Code</div>
+ <h1>只说了句<br><em>“继续”。</em></h1>
+ <p class="lead">回来后，AI 重新读了多少上下文？对比中断前、回来首条和紧接着的下一条请求，看清缓存命中率怎么变。</p>
+ <div class="actions"><button id="pick"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 19V5.5Q2.5 4 4 4h6l2 3h7.5q1.5 0 1.5 1.5v2M2.5 19l2.8-8.5H23L20.1 19H2.5Z"/></svg>免费检查一份日志</button><a href="#files">日志在哪儿</a></div>
+ <input id="local" type="file" accept=".jsonl,.ndjson" hidden>
+ <small>把 JSONL 拖到这里即可。免登录，文件只在本机读取。</small>
+ <div class="path"><small>离线文件 · 可断网使用</small><a href="https://coldturn.loftydahlia2.chatgpt.site/zh/tour?src=offline">看 34 秒演示</a><button type="button" id="clear" class="outline" hidden>清除日志</button></div>
+ <p id="msg" class="note" role="status"></p>
+</div>
+<div class="graph" id="chart" aria-live="polite">
+ <div class="info"><span id="type">演示 · Codex</span><span class="badge" id="gap">3 小时间隔</span></div>
+ <strong id="value">369,345</strong><small>回来后首条请求中未读到缓存的输入 token</small>
+ <div id="plot"></div><p id="insight">对照三次请求的缓存读取比例。</p>
+ <div class="tabs"><button data-sample="0" aria-pressed="true">Codex</button><button data-sample="1">Claude Code</button><button data-sample="2">更换模型</button><button id="preview-card" type="button" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="M3 18l5-5 3 3 5-6 6 7"/></svg>预览图片</button></div>
+</div>
+</section>
+<dialog id="card" aria-labelledby="card-title">
+ <div class="top"><h2 id="card-title">缓存命中率</h2><button id="close-card" class="outline" type="button" autofocus>关闭</button></div>
+ <canvas id="card-view" width="1280" height="720" role="img"></canvas>
+ <p>图中只展示客户端、百分比和对比说明。分享前请核对。保存图片只会下载到本机。</p>
+ <div class="actions"><button type="button" id="save-card">保存 PNG</button><a href="#personal" id="see-personal">想生成更详细的工单？</a></div>
+ <p id="card-msg" role="status"></p>
+</dialog>
+<noscript><p class="nojs">本地检查需要 JavaScript，关闭时仍可阅读下方算例。</p></noscript>
+<section class="story">
+<div><div class="kicker">算一遍</div><h2>2.47% 的命中率意味着什么？</h2></div>
+<div><p>Codex 演示取自一份公开报告的用量数字。中断后的 378,689 个输入 token 里，缓存读取只有 9,344。下一条命中率又回到 99.40%。只看全天合计很容易错过这个变化。</p>
+<div class="actions"><a href="https://coldturn.loftydahlia2.chatgpt.site/zh/cache-after-continue?src=offline">七份公开报告</a><a href="https://coldturn.loftydahlia2.chatgpt.site/zh/cache-hit-calculator?src=offline">手动算一遍</a> </div>
+</div></section>
+<section id="personal" class="offer"><div>
+<div class="kicker">ColdTurn Personal · 1.0</div>
+<h2>想把问题讲给客服听？</h2>
+<p>一次打开多份日志，找出最值得追问的几次中断。把关键读数整理成工单，省去附上对话的麻烦。</p>
+<ul><li>查看每段间隔，定位原文件行号。</li><li>同一会话有至少三条可比的短间隔时，自动对照中位数。</li>
+<li>按筛选结果导出 CSV，预览并保存客服工单。</li></ul>
+<div class="actions"><a class="btn" href="https://coldturn.loftydahlia2.chatgpt.site/zh/personal?src=offline">个人版 · 9 美元</a><a href="https://coldturn.loftydahlia2.chatgpt.site/sample-note-zh.md" target="_blank" rel="noopener">示例工单</a><a href="https://coldturn.loftydahlia2.chatgpt.site/zh/tour?src=offline">产品演示</a></div>
+<small>美元一次性定价，适用桌面 Chrome 或 Edge。中英双语，内含离线 HTML 和说明。 更多资料与购买链接需联网。</small></div>
+<a href="https://coldturn.loftydahlia2.chatgpt.site/personal-zh.png">联网查看个人版截图</a></section>
+<section class="faq" id="files"><h2>开始之前</h2><div>
+<details open><summary>在哪里找到会话文件？</summary>
+<p>在 Windows 文件资源管理器的地址栏粘贴 <code>%USERPROFILE%\.codex\sessions</code> 或 <code>%USERPROFILE%\.claude\projects</code>。</p>
+<p>macOS 或 Linux 下，查看 <code>~/.codex/sessions</code> 或 <code>~/.claude/projects</code>。选择最近一次中断后继续使用的 JSONL 文件。</p></details>
+<details><summary>免费的版本能查什么？</summary><p>不限检查次数，每份文件展示一条结果。先筛选间隔至少一小时、前一次输入至少两万个 token 的记录，优先展示可比记录中未命中输入最大的一条。没有符合条件的间隔时，检查全部相邻记录。旧日志和不完整的日志可能没有用量数据。</p></details>
+<details><summary>能算出被扣了多少钱吗？</summary><p>不能。客户端统计的未命中输入可能包含新内容和缓存写入。其他会话和设备也可能消耗额度。ColdTurn 无法退回额度、维持缓存或核验账单。</p></details>
+<details><summary>项目保密，能断网用吗？</summary><p>可以。先下载免费检查器，断网后双击 HTML，再选择日志。浏览器在本机内存中解析文件。选择日志不会触发联网请求、模型调用或后台提示。请只检查有权使用的文件。</p></details>
+<details><summary>示例是真实的对话吗？</summary><p>所有演示日志均为模拟数据。主要的 Codex 算例复现了公开报告里的三条计数。时刻、标识、短间隔对照和其他示例用于演示。个人版导出的演示报告带有相应标记。</p></details>
+</div></section>
+
+
+<footer><p>独立软件，与 OpenAI 和 Anthropic 均无隶属关系。<br>不上传会话日志。网站按渠道汇总页面请求数。</p><div class="footlinks"><a href="https://coldturn.loftydahlia2.chatgpt.site/zh/cache-after-continue?src=offline">数据出处</a><a href="https://coldturn.loftydahlia2.chatgpt.site/zh?src=offline#files">日志目录</a><a href="https://coldturn.loftydahlia2.chatgpt.site/zh/privacy?src=offline">隐私说明</a></div></footer>
+</main><script>/* ColdTurn. Only token accounting metadata crosses the worker boundary. */
+'use strict';
+const ColdTurn = (() => {
+  const MIN = 60000;
+  const maxLine = 16 * 1024 * 1024;
+  const maxRequests = 250000;
+  const cnt = n => Number.isSafeInteger(n) && n >= 0 && n <= 1e10;
+  const id = s => typeof s === 'string' && s.length && s.length <= 512 ? s : '';
+  const key = (...s) => JSON.stringify(s);
+  const date = t => typeof t === 'string' && /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)$/i.test(t) ?
+    Date.parse(t) : Number.isFinite(t) && t >= 1e9 && t < 1e13 ? (t < 1e11 ? t*1000 : t) : NaN;
+  const pct = (v, digits=2) => v == null || !Number.isFinite(v) ? '—' : (v * 100).toFixed(digits) + '%';
+  const numeric = n => Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+  function counters(u, cc) {
+    if (!u || !cnt(u.input_tokens)) return null;
+    const read = cc ? u.cache_read_input_tokens : u.cached_input_tokens;
+    const write = cc ? (u.cache_creation_input_tokens ?? (
+      u.cache_creation && cnt(u.cache_creation.ephemeral_5m_input_tokens) && cnt(u.cache_creation.ephemeral_1h_input_tokens)
+      ? u.cache_creation.ephemeral_5m_input_tokens + u.cache_creation.ephemeral_1h_input_tokens : null
+    )) : 0;
+    if (!cnt(read) || !cnt(write)) return null;
+    const input = cc ? u.input_tokens + read + write : u.input_tokens;
+    if (input < 1 || read>input || input>1e10) return null;
+    return { input, read, uncached: input-read, hit: read/input };
+  }
+  function create() {
+    const sessions = new Map(), ids = new Map();
+    const counts = {files:0,bytes:0,lines:0,malformed:0,oversize:0,invalid:0,skippedFiles:0,empty:0,
+      copies:0,shadow:0,unsupported:0,reordered:0,side:0,raw:0,snaps:0,missingTime:0,incomplete:0};
+    let entries = 0, serial = 0;
+    function alias(domain,v) {
+      if (!v) return 0;
+      const k = key(domain,v);
+      if (!ids.has(k)) ids.set(k,ids.size+1);
+      return ids.get(k);
+    }
+    function newFile(file, path='') {
+      counts.files++;
+      const name = path.split(/[\\/]/).pop();
+      const guessed = name?.match(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(?:jsonl|ndjson)$/i)?.[1] || '';
+      const side = /(?:^|[\\/])subagents[\\/]|(?:^|[\\/])agent-[^\\/]+\.jsonl/i.test(path);
+      const state = {file,thread:guessed || 'file-'+file,model:'',effort:'',side, turn:'', marker:0,
+        compact:false, seen:0, line:0, lastT:0, flag:0, owner:''};
+      function bucket(src,thread,agent='') {
+        const stream=key(src,thread,agent);
+        if (!sessions.has(stream)) {
+          sessions.set(stream,{src,agent:!!agent,n:++serial,records:[],snaps:[],markers:[]});
+        }
+        return sessions.get(stream);
+      }
+      function keep(s, record) {
+        if (++entries > maxRequests) throw new Error('CAP');
+        state.seen++; counts.raw++;
+        if (state.lastT>record.t) counts.reordered++;
+        state.lastT=record.t;
+        s.records.push({...record,file,line:state.line,compact:state.compact,mark:state.marker,
+          boundary:state.flag});
+        state.compact=false;
+        state.flag=0;
+      }
+      function invalid() { counts.invalid++;state.flag=1; }
+      function handle(raw) {
+        ++state.line;
+        if (!raw.trim()) return;
+        counts.lines++;
+        if (raw.length>maxLine) { counts.oversize++; state.flag=1; return; }
+        let ev;
+        try {ev=JSON.parse(raw.trim());} catch {counts.malformed++;state.flag=1;return;}
+        if (!ev || typeof ev !== 'object' || Array.isArray(ev)) return;
+        if(ev.type==='coldturn_sample' && ev.example===true){counts.example=true;return;}
+        const p=ev.payload||{}, kind=ev.type==='event_msg'?p.type:ev.type;
+        const ts=date(ev.timestamp??p.timestamp);
+        if (kind==='session_meta') {
+          state.thread=id(p.id)||id(p.thread_id)||state.thread;
+          state.model=id(p.model)||state.model;
+          state.side=state.side||!!p.source?.subagent||p.source==='subagent'||!!p.parent_thread_id;
+          state.owner=id(p.id);
+          return;
+        }
+        if (kind==='turn_context') {
+          state.model=id(p.model)||state.model;
+          state.effort=id(p.effort)||id(p.reasoning_effort)||state.effort;
+          state.turn=id(p.turn_id)||state.turn;
+          return;
+        }
+        if (kind==='task_started'||kind==='turn_started') {
+          state.turn=id(p.turn_id);
+          return;
+        }
+        if (kind==='compacted'||kind==='context_compacted'||(kind==='system'&&ev.subtype==='compact_boundary')) {
+          state.compact=true;
+          return;
+        }
+        if (kind==='user_message'||(kind==='user'&&!ev.isMeta&&!ev.isCompactSummary&&!ev.toolUseResult&&
+          !ev.sourceToolAssistantUUID&&!(Array.isArray(ev.message?.content)&&ev.message.content.some(x=>x?.type==='tool_result')))) {
+          state.marker++;
+          return;
+        }
+        if (kind==='assistant' && ev.message?.usage && ev.message?.model!=='<synthetic>') {
+          const c=counters(ev.message.usage,true);
+          if (!c || !Number.isFinite(ts)) return invalid();
+          const agent=id(ev.agentId)||((ev.isSidechain||state.side)?(name||'agent-'+file):'');
+          const s=bucket('Claude Code',id(ev.sessionId)||state.thread,agent);
+          const mid=id(ev.message.id), rid=id(ev.requestId);
+          keep(s,{...c,t:ts,format:'claude',model:alias('model',id(ev.message.model)),effort:0,turn:0,
+            uid:mid?key('m',mid,rid):rid?key('r',rid):key('u',ts,c.input,c.read,ev.message.usage.output_tokens)});
+          return;
+        }
+        if (kind!=='token_usage_record'&&kind!=='token_count') return;
+        const modern=kind==='token_usage_record';
+        const body=ev.payload||ev;
+        // A trimmed export can start at a response, with no session_meta header.
+        if (modern && id(body.thread_id)) state.thread=id(body.thread_id);
+        const thread=id(body.thread_id)||state.thread;
+        const s=bucket('Codex',thread,state.side?'child':'');
+        const lim=body.rate_limits;
+        if (lim && Number.isFinite(ts)) {
+          const w=[lim.primary,lim.secondary].find(x=>x?.window_minutes===300);
+          const reset=date(w?.resets_at);
+          if (w && Number.isFinite(w.used_percent) && w.used_percent>=0 && w.used_percent<=100 &&
+              Number.isFinite(reset) && reset>ts && reset-ts<=305*MIN) {
+            if (++counts.snaps>maxRequests*3) throw new Error('CAP');
+            s.snaps.push({t:ts,used:w.used_percent,reset,file,line:state.line,kind:alias('limit',id(lim.limit_id))});
+          }
+        }
+        const u=modern?body.usage:body.info?.last_token_usage;
+        if (!modern && !u && !body.info) return;
+        if (!Number.isFinite(ts)) {counts.missingTime++;return invalid();}
+        const c=counters(u,false);
+        if (!c) return invalid();
+        const cumulative=body.info?.total_token_usage;
+        const uid=modern&&id(body.response_id)?key('response',body.response_id):
+          (!modern&&cnt(cumulative?.total_tokens)&&cumulative.total_tokens>0?
+           key('total',cumulative.total_tokens,cumulative.input_tokens,cumulative.output_tokens,c.input,c.read):
+           key('sample',ts,c.input,c.read,u.output_tokens));
+        keep(s,{...c,t:ts,format:modern?'record':'count',model:alias('model',id(body.model)||state.model),
+          effort:alias('effort',state.effort),turn:alias('turn',id(body.turn_id)||state.turn),uid});
+      }
+      function tooBig() {counts.lines++;counts.oversize++;state.line++;state.flag=1;}
+      function finish() {if (!state.seen) counts.empty++;}
+      return {handle,tooBig,finish};
+    }
+    function finishAll() {
+      const streams=[];
+      for (const s of sessions.values()) {
+        if (!s.records.length) continue;
+        s.records.sort((a,b)=>a.t-b.t||a.file-b.file||a.line-b.line);
+        s.snaps.sort((a,b)=>a.t-b.t||a.line-b.line);
+        const primary=s.records.some(r=>r.format==='record');
+        const unique=new Map(), requests=[];
+        let carry=false, broken=false;
+        for(const r of s.records) {
+          if (primary && r.format==='count') {counts.shadow++;carry=carry||r.compact;broken=broken||r.boundary;continue;}
+          const old=unique.get(r.uid);
+          if(old) {
+            counts.copies++;
+            if(r.format==='claude' && r.input>old.input) {
+              old.input=r.input;old.read=r.read;old.uncached=r.uncached;old.hit=r.hit;
+            }
+            carry=carry||r.compact;broken=broken||r.boundary;
+            continue;
+          }
+          unique.set(r.uid,r);
+          delete r.uid;
+          r.compact=!!(r.compact||carry);r.boundary=!!(r.boundary||broken);
+          carry=false;broken=false;requests.push(r);
+        }
+        if(s.agent) counts.side+=requests.length;
+        streams.push({src:s.src,agent:s.agent,n:s.n,requests,snaps:s.snaps});
+      }
+      let total=0,first=Infinity,last=-Infinity;
+      for(const s of streams) for(const x of s.requests){total++;first=Math.min(first,x.t);last=Math.max(last,x.t);}
+      return {streams,counts,total,first:total?first:null,last:total?last:null};
+    }
+    return {newFile,finishAll,counts};
+  }
+  function parse(files) {
+    const ctx=create();
+    for(const [n,f] of files.entries()){
+      const p=ctx.newFile(n,f.name);
+      const str=typeof f==='string'?f:f.text;
+      str.split(/\r?\n/).forEach(p.handle);p.finish();
+      ctx.counts.bytes+=new TextEncoder().encode(str).length;
+    }
+    return ctx.finishAll();
+  }
+  async function parseBlobs(files,progress=()=>{}) {
+    const ctx=create();
+    const total=files.reduce((n,f)=>n+f.size,0);
+    let done=0, lastPost=0;
+    for(const [idx,f] of files.entries()){
+      const p=ctx.newFile(idx,f.webkitRelativePath||f.name);
+      let line='',skipping=false;
+      const decode=new TextDecoder('utf-8');
+      const step=1024*1024;
+      for(let pos=0;pos<f.size;pos+=step) {
+        let bytes;
+        try {bytes=await f.slice(pos,pos+step).arrayBuffer();}
+        catch {throw new Error('READ');}
+        const txt=decode.decode(bytes,{stream:true});
+        let begin=0, end;
+        while((end=txt.indexOf('\n',begin))>=0) {
+          if(!skipping) p.handle(line+txt.slice(begin,end));
+          skipping=false;line='';begin=end+1;
+        }
+        if(!skipping) line+=txt.slice(begin);
+        if(line.length>maxLine){p.tooBig();line='';skipping=true;}
+        done+=bytes.byteLength;
+        if(Date.now()-lastPost>80){progress({done,total,index:idx+1});lastPost=Date.now();}
+      }
+      line+=decode.decode();
+      if(line&&!skipping)p.handle(line);
+      p.finish();
+    }
+    ctx.counts.bytes=done;
+    return ctx.finishAll();
+  }
+  function indexFirst(a,t){
+    let l=0,r=a.length;
+    while(l<r) {const m=(l+r)>>1;if (a[m].t<t) l=m+1;else r=m;}
+    return l;
+  }
+  function quota(s,at,timeline){
+    if(!s.snaps.length)return null;
+    const k=indexFirst(s.snaps,at.t);
+    const a=s.snaps[k-1],b=s.snaps[k];
+    if (!a || !b || a.file!==at.file || b.file!==at.file || a.kind!==b.kind ||
+        a.reset!==b.reset || a.used>b.used || b.t-a.t>2*MIN || b.t>=b.reset) return null;
+    const i=indexFirst(timeline,a.t+1);
+    if (timeline[i]!==at || timeline[i+1]?.t<=b.t)return null;
+    return {start:a.used,end:b.used,seconds:Math.round((b.t-a.t)/1000),delta:Math.round((b.used-a.used)*100)/100};
+  }
+  // Look backward only. Never use a later request to define the local short-gap reference.
+  // Bound work per pair even on very long streams. This is a descriptive comparison.
+  function reference(x,pairs) {
+    if(x.status==='mixed'||x.minutes<10||x.evidence==='gap')return null;
+    const hits=[];
+    for(let j=pairs.length-1;j>=Math.max(0,pairs.length-40);j--){
+      const p=pairs[j];
+      if(p.stream!==x.stream||p.now.t>x.prev.t||p.now.compact||p.now.boundary||
+        p.now.model!==x.now.model||p.prev.model!==x.now.model||
+        p.now.effort!==x.now.effort||p.prev.effort!==x.now.effort)break;
+      if(p.minutes<=0||p.minutes>=10||p.status==='mixed'||p.evidence==='gap')continue;
+      if(Math.abs(p.now.input-x.now.input)>x.now.input*.25)continue;
+      hits.push(p.now.hit);
+    }
+    const value=hits.length>=3?median(hits):null;
+    return {count:hits.length,median:value,change:value==null?null:x.now.hit-value};
+  }
+  function build(data) {
+    const pairs=[];
+    const timeline=data.streams.filter(s=>s.src==='Codex').flatMap(s=>s.requests).sort((a,b)=>a.t-b.t);
+    for(const s of data.streams) {
+      const a=s.requests;
+      for(let i=1;i<a.length;i++) {
+        const prev=a[i-1],now=a[i],next=a[i+1];
+        const minutes=(now.t-prev.t)/MIN;
+        const flags=[];
+        const turn=!!prev.turn&&!!now.turn;
+        const marked=now.file===prev.file && now.mark>prev.mark;
+        const evidence=turn?(prev.turn===now.turn?'same':'turn'):(marked?'user':'gap');
+        if(evidence==='same')flags.push('same');
+        if (now.compact) flags.push('compact');
+        if (now.boundary) flags.push('broken');
+        if (now.model && prev.model && now.model!==prev.model) flags.push('model');
+        if (!now.model || !prev.model) flags.push('unknown');
+        if (now.effort && prev.effort && now.effort!==prev.effort) flags.push('effort');
+        if (Math.abs(now.input-prev.input)>prev.input*.25) flags.push('size');
+        if (prev.hit<.5) flags.push('base');
+        if (s.agent) flags.push('side');
+        if (minutes<=0) flags.push('time');
+        const following=next && next.t>now.t && next.t-now.t<=10*MIN &&
+          (!next.turn||!now.turn||next.turn===now.turn) && !(next.file===now.file&&next.mark>now.mark) &&
+          !next.compact && !next.boundary && next.model===now.model &&
+          (!next.effort||!now.effort||next.effort===now.effort) && Math.abs(next.input-now.input)<=now.input*.25 ? next:null;
+        const status=flags.length?'mixed':now.hit>=.5?'warm':!following?'open':following.hit>=.8?'rebound':'stays';
+        const meter=s.src==='Codex' && minutes>=1 ? quota(s,now,timeline):null;
+        const pair={id:'T'+String(s.n).padStart(2,'0')+'-'+i,stream:s.n,src:s.src,prev,now,next:following,
+          status,minutes,flags,evidence,meter,drop:prev.hit-now.hit};
+        pair.reference=reference(pair,pairs);pairs.push(pair);
+      }
+    }
+    return pairs;
+  }
+  function pick(pairs,{gap=60,min=20000,source='',boundary=false}={}){
+    return pairs.filter(x=>x.minutes>=gap&&x.prev.input>=min&&(!source||x.src===source)&&
+      (!boundary||x.evidence==='turn'||x.evidence==='user'));
+  }
+  const median=arr=>{let n=arr.length;if(!n)return null;const a=[...arr].sort((a,b)=>a-b);return (a[(n-1)>>1]+a[n>>1])/2;};
+  function stats(list) {
+    const valid=list.filter(x=>x.status!=='mixed'),low=valid.filter(x=>x.now.hit<.5);
+    return {total:list.length,ok:valid.length,mixed:list.length-valid.length,low:low.length,
+      rebound:valid.filter(x=>x.status==='rebound').length,
+      uncached:valid.reduce((sum,x)=>sum+x.now.uncached,0),median:median(valid.map(x=>x.now.hit))};
+  }
+  const bins=[0,5,30,60,120,240,720,Infinity];
+  function distribution(list) {
+    return bins.slice(0,-1).map((from,i)=>({from,to:bins[i+1],...stats(list.filter(x=>x.minutes>=from&&x.minutes<bins[i+1]))}));
+  }
+  return {parse,parseBlobs,build,pick,stats,distribution,pct,numeric,counters,date,median};
+})();
+if(typeof module!=='undefined' && module.exports)module.exports=ColdTurn;
+
+'use strict';
+// Synthetic sessions with deterministic examples. No private log is bundled.
+function coldTurnSamples() {
+  const base=Date.UTC(2026,11,26,2,0,0);
+  const stamp=t=>new Date(t).toISOString();
+  function codex(s, rows){
+    const t0=base-s*86400000;
+    const items=[{type:'session_meta',timestamp:stamp(t0-5000),payload:{id:'example-'+s}}];
+    for(let j=0;j<rows.length;j++){
+      const [min,input,cached,turn,model='model-A',special]=rows[j],t=t0+Math.round(min*60000);
+      if(special==='compact') items.push({timestamp:stamp(t-3000),type:'compacted',payload:{}});
+      const usage={input_tokens:input,cached_input_tokens:cached,output_tokens:32,total_tokens:input+32};
+      function snapshot(at,n){
+        items.push({timestamp:stamp(at),type:'event_msg',payload:{type:'token_count',info:null,
+          rate_limits:{limit_id:'codex',primary:{used_percent:n,window_minutes:300,resets_at:(t+155*60000)/1000}}}});
+      }
+      if(special==='snapshot')snapshot(t-8000,0);
+      items.push({timestamp:stamp(t),type:'token_usage_record',payload:{thread_id:'example-'+s,turn_id:'tu'+turn,
+        response_id:'resp'+s+'-'+j,model,usage}});
+      if(special==='snapshot')snapshot(t,17);
+    }
+    return {name:'codex-example-'+s+'.jsonl',text:items.map(x=>JSON.stringify(x)).join('\n')};
+  }
+  function claude(s, rows){
+    const items=[];
+    rows.forEach(([min,input,read,write,turn],i)=>{
+      const t=base-s*86400000+Math.round(min*60000);
+      if(turn)items.push({timestamp:stamp(t-2000),type:'user',message:{role:'user',content:[]}});
+      items.push({timestamp:stamp(t),type:'assistant',sessionId:'example-'+s,requestId:'request-'+i,
+        message:{model:'model-B',id:'m-'+i,usage:{input_tokens:input,cache_read_input_tokens:read,cache_creation_input_tokens:write,output_tokens:340}}});
+    });
+    return {name:'claude-example-'+s+'.jsonl',text:items.map(x=>JSON.stringify(x)).join('\n')};
+  }
+  return [
+    // The preceding four short intervals are invented to demonstrate the reference feature.
+    codex(0,[[-20,365021,361000,-3],[-16,367005,365021,-2],[-11,369800,367002,-1],[-5,374500,369715,0],
+      [0,378455,377040,1],[180,378689,9344,2,undefined,'snapshot'],[180.46,380956,378686,2],
+      [188,382426,380953,3],[253,394500,380560,4],[253.3,394900,394202,4]]),
+    claude(1,[[0,640,189000,1400,true],[62,940,13000,178000,true],[63,550,191940,100,false],
+      [81,390,190000,2850,true],[593,470,195910,700,true]]),
+    codex(2,[[0,265432,264385,1],[379,269000,11008,2],[381.76,278200,267008,2],
+      [530,280432,23000,3,'model-C'],[530.5,282120,279380,3,'model-C']]),
+    claude(3,[[0,540,96700,2200,true],[31,500,94400,5400,true],[243,240,10000,93000,true],
+      [245,235,29000,76000,false],[466,900,57340,49000,true]]),
+    codex(4,[[0,129800,126070,1],[799,130080,10944,2],[927,44760,35980,3,undefined,'compact'],
+      [927.75,47680,44320,3],[964,48820,45900,4],[1080,49610,47505,5]])
+  ].map(f=>({...f,text:JSON.stringify({type:'coldturn_sample',example:true})+'\n'+f.text}));
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=coldTurnSamples;
+</script><script id="worker" type="text/plain">/* ColdTurn. Only token accounting metadata crosses the worker boundary. */
+'use strict';
+const ColdTurn = (() => {
+  const MIN = 60000;
+  const maxLine = 16 * 1024 * 1024;
+  const maxRequests = 250000;
+  const cnt = n => Number.isSafeInteger(n) && n >= 0 && n <= 1e10;
+  const id = s => typeof s === 'string' && s.length && s.length <= 512 ? s : '';
+  const key = (...s) => JSON.stringify(s);
+  const date = t => typeof t === 'string' && /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)$/i.test(t) ?
+    Date.parse(t) : Number.isFinite(t) && t >= 1e9 && t < 1e13 ? (t < 1e11 ? t*1000 : t) : NaN;
+  const pct = (v, digits=2) => v == null || !Number.isFinite(v) ? '—' : (v * 100).toFixed(digits) + '%';
+  const numeric = n => Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+  function counters(u, cc) {
+    if (!u || !cnt(u.input_tokens)) return null;
+    const read = cc ? u.cache_read_input_tokens : u.cached_input_tokens;
+    const write = cc ? (u.cache_creation_input_tokens ?? (
+      u.cache_creation && cnt(u.cache_creation.ephemeral_5m_input_tokens) && cnt(u.cache_creation.ephemeral_1h_input_tokens)
+      ? u.cache_creation.ephemeral_5m_input_tokens + u.cache_creation.ephemeral_1h_input_tokens : null
+    )) : 0;
+    if (!cnt(read) || !cnt(write)) return null;
+    const input = cc ? u.input_tokens + read + write : u.input_tokens;
+    if (input < 1 || read>input || input>1e10) return null;
+    return { input, read, uncached: input-read, hit: read/input };
+  }
+  function create() {
+    const sessions = new Map(), ids = new Map();
+    const counts = {files:0,bytes:0,lines:0,malformed:0,oversize:0,invalid:0,skippedFiles:0,empty:0,
+      copies:0,shadow:0,unsupported:0,reordered:0,side:0,raw:0,snaps:0,missingTime:0,incomplete:0};
+    let entries = 0, serial = 0;
+    function alias(domain,v) {
+      if (!v) return 0;
+      const k = key(domain,v);
+      if (!ids.has(k)) ids.set(k,ids.size+1);
+      return ids.get(k);
+    }
+    function newFile(file, path='') {
+      counts.files++;
+      const name = path.split(/[\\/]/).pop();
+      const guessed = name?.match(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(?:jsonl|ndjson)$/i)?.[1] || '';
+      const side = /(?:^|[\\/])subagents[\\/]|(?:^|[\\/])agent-[^\\/]+\.jsonl/i.test(path);
+      const state = {file,thread:guessed || 'file-'+file,model:'',effort:'',side, turn:'', marker:0,
+        compact:false, seen:0, line:0, lastT:0, flag:0, owner:''};
+      function bucket(src,thread,agent='') {
+        const stream=key(src,thread,agent);
+        if (!sessions.has(stream)) {
+          sessions.set(stream,{src,agent:!!agent,n:++serial,records:[],snaps:[],markers:[]});
+        }
+        return sessions.get(stream);
+      }
+      function keep(s, record) {
+        if (++entries > maxRequests) throw new Error('CAP');
+        state.seen++; counts.raw++;
+        if (state.lastT>record.t) counts.reordered++;
+        state.lastT=record.t;
+        s.records.push({...record,file,line:state.line,compact:state.compact,mark:state.marker,
+          boundary:state.flag});
+        state.compact=false;
+        state.flag=0;
+      }
+      function invalid() { counts.invalid++;state.flag=1; }
+      function handle(raw) {
+        ++state.line;
+        if (!raw.trim()) return;
+        counts.lines++;
+        if (raw.length>maxLine) { counts.oversize++; state.flag=1; return; }
+        let ev;
+        try {ev=JSON.parse(raw.trim());} catch {counts.malformed++;state.flag=1;return;}
+        if (!ev || typeof ev !== 'object' || Array.isArray(ev)) return;
+        if(ev.type==='coldturn_sample' && ev.example===true){counts.example=true;return;}
+        const p=ev.payload||{}, kind=ev.type==='event_msg'?p.type:ev.type;
+        const ts=date(ev.timestamp??p.timestamp);
+        if (kind==='session_meta') {
+          state.thread=id(p.id)||id(p.thread_id)||state.thread;
+          state.model=id(p.model)||state.model;
+          state.side=state.side||!!p.source?.subagent||p.source==='subagent'||!!p.parent_thread_id;
+          state.owner=id(p.id);
+          return;
+        }
+        if (kind==='turn_context') {
+          state.model=id(p.model)||state.model;
+          state.effort=id(p.effort)||id(p.reasoning_effort)||state.effort;
+          state.turn=id(p.turn_id)||state.turn;
+          return;
+        }
+        if (kind==='task_started'||kind==='turn_started') {
+          state.turn=id(p.turn_id);
+          return;
+        }
+        if (kind==='compacted'||kind==='context_compacted'||(kind==='system'&&ev.subtype==='compact_boundary')) {
+          state.compact=true;
+          return;
+        }
+        if (kind==='user_message'||(kind==='user'&&!ev.isMeta&&!ev.isCompactSummary&&!ev.toolUseResult&&
+          !ev.sourceToolAssistantUUID&&!(Array.isArray(ev.message?.content)&&ev.message.content.some(x=>x?.type==='tool_result')))) {
+          state.marker++;
+          return;
+        }
+        if (kind==='assistant' && ev.message?.usage && ev.message?.model!=='<synthetic>') {
+          const c=counters(ev.message.usage,true);
+          if (!c || !Number.isFinite(ts)) return invalid();
+          const agent=id(ev.agentId)||((ev.isSidechain||state.side)?(name||'agent-'+file):'');
+          const s=bucket('Claude Code',id(ev.sessionId)||state.thread,agent);
+          const mid=id(ev.message.id), rid=id(ev.requestId);
+          keep(s,{...c,t:ts,format:'claude',model:alias('model',id(ev.message.model)),effort:0,turn:0,
+            uid:mid?key('m',mid,rid):rid?key('r',rid):key('u',ts,c.input,c.read,ev.message.usage.output_tokens)});
+          return;
+        }
+        if (kind!=='token_usage_record'&&kind!=='token_count') return;
+        const modern=kind==='token_usage_record';
+        const body=ev.payload||ev;
+        // A trimmed export can start at a response, with no session_meta header.
+        if (modern && id(body.thread_id)) state.thread=id(body.thread_id);
+        const thread=id(body.thread_id)||state.thread;
+        const s=bucket('Codex',thread,state.side?'child':'');
+        const lim=body.rate_limits;
+        if (lim && Number.isFinite(ts)) {
+          const w=[lim.primary,lim.secondary].find(x=>x?.window_minutes===300);
+          const reset=date(w?.resets_at);
+          if (w && Number.isFinite(w.used_percent) && w.used_percent>=0 && w.used_percent<=100 &&
+              Number.isFinite(reset) && reset>ts && reset-ts<=305*MIN) {
+            if (++counts.snaps>maxRequests*3) throw new Error('CAP');
+            s.snaps.push({t:ts,used:w.used_percent,reset,file,line:state.line,kind:alias('limit',id(lim.limit_id))});
+          }
+        }
+        const u=modern?body.usage:body.info?.last_token_usage;
+        if (!modern && !u && !body.info) return;
+        if (!Number.isFinite(ts)) {counts.missingTime++;return invalid();}
+        const c=counters(u,false);
+        if (!c) return invalid();
+        const cumulative=body.info?.total_token_usage;
+        const uid=modern&&id(body.response_id)?key('response',body.response_id):
+          (!modern&&cnt(cumulative?.total_tokens)&&cumulative.total_tokens>0?
+           key('total',cumulative.total_tokens,cumulative.input_tokens,cumulative.output_tokens,c.input,c.read):
+           key('sample',ts,c.input,c.read,u.output_tokens));
+        keep(s,{...c,t:ts,format:modern?'record':'count',model:alias('model',id(body.model)||state.model),
+          effort:alias('effort',state.effort),turn:alias('turn',id(body.turn_id)||state.turn),uid});
+      }
+      function tooBig() {counts.lines++;counts.oversize++;state.line++;state.flag=1;}
+      function finish() {if (!state.seen) counts.empty++;}
+      return {handle,tooBig,finish};
+    }
+    function finishAll() {
+      const streams=[];
+      for (const s of sessions.values()) {
+        if (!s.records.length) continue;
+        s.records.sort((a,b)=>a.t-b.t||a.file-b.file||a.line-b.line);
+        s.snaps.sort((a,b)=>a.t-b.t||a.line-b.line);
+        const primary=s.records.some(r=>r.format==='record');
+        const unique=new Map(), requests=[];
+        let carry=false, broken=false;
+        for(const r of s.records) {
+          if (primary && r.format==='count') {counts.shadow++;carry=carry||r.compact;broken=broken||r.boundary;continue;}
+          const old=unique.get(r.uid);
+          if(old) {
+            counts.copies++;
+            if(r.format==='claude' && r.input>old.input) {
+              old.input=r.input;old.read=r.read;old.uncached=r.uncached;old.hit=r.hit;
+            }
+            carry=carry||r.compact;broken=broken||r.boundary;
+            continue;
+          }
+          unique.set(r.uid,r);
+          delete r.uid;
+          r.compact=!!(r.compact||carry);r.boundary=!!(r.boundary||broken);
+          carry=false;broken=false;requests.push(r);
+        }
+        if(s.agent) counts.side+=requests.length;
+        streams.push({src:s.src,agent:s.agent,n:s.n,requests,snaps:s.snaps});
+      }
+      let total=0,first=Infinity,last=-Infinity;
+      for(const s of streams) for(const x of s.requests){total++;first=Math.min(first,x.t);last=Math.max(last,x.t);}
+      return {streams,counts,total,first:total?first:null,last:total?last:null};
+    }
+    return {newFile,finishAll,counts};
+  }
+  function parse(files) {
+    const ctx=create();
+    for(const [n,f] of files.entries()){
+      const p=ctx.newFile(n,f.name);
+      const str=typeof f==='string'?f:f.text;
+      str.split(/\r?\n/).forEach(p.handle);p.finish();
+      ctx.counts.bytes+=new TextEncoder().encode(str).length;
+    }
+    return ctx.finishAll();
+  }
+  async function parseBlobs(files,progress=()=>{}) {
+    const ctx=create();
+    const total=files.reduce((n,f)=>n+f.size,0);
+    let done=0, lastPost=0;
+    for(const [idx,f] of files.entries()){
+      const p=ctx.newFile(idx,f.webkitRelativePath||f.name);
+      let line='',skipping=false;
+      const decode=new TextDecoder('utf-8');
+      const step=1024*1024;
+      for(let pos=0;pos<f.size;pos+=step) {
+        let bytes;
+        try {bytes=await f.slice(pos,pos+step).arrayBuffer();}
+        catch {throw new Error('READ');}
+        const txt=decode.decode(bytes,{stream:true});
+        let begin=0, end;
+        while((end=txt.indexOf('\n',begin))>=0) {
+          if(!skipping) p.handle(line+txt.slice(begin,end));
+          skipping=false;line='';begin=end+1;
+        }
+        if(!skipping) line+=txt.slice(begin);
+        if(line.length>maxLine){p.tooBig();line='';skipping=true;}
+        done+=bytes.byteLength;
+        if(Date.now()-lastPost>80){progress({done,total,index:idx+1});lastPost=Date.now();}
+      }
+      line+=decode.decode();
+      if(line&&!skipping)p.handle(line);
+      p.finish();
+    }
+    ctx.counts.bytes=done;
+    return ctx.finishAll();
+  }
+  function indexFirst(a,t){
+    let l=0,r=a.length;
+    while(l<r) {const m=(l+r)>>1;if (a[m].t<t) l=m+1;else r=m;}
+    return l;
+  }
+  function quota(s,at,timeline){
+    if(!s.snaps.length)return null;
+    const k=indexFirst(s.snaps,at.t);
+    const a=s.snaps[k-1],b=s.snaps[k];
+    if (!a || !b || a.file!==at.file || b.file!==at.file || a.kind!==b.kind ||
+        a.reset!==b.reset || a.used>b.used || b.t-a.t>2*MIN || b.t>=b.reset) return null;
+    const i=indexFirst(timeline,a.t+1);
+    if (timeline[i]!==at || timeline[i+1]?.t<=b.t)return null;
+    return {start:a.used,end:b.used,seconds:Math.round((b.t-a.t)/1000),delta:Math.round((b.used-a.used)*100)/100};
+  }
+  // Look backward only. Never use a later request to define the local short-gap reference.
+  // Bound work per pair even on very long streams. This is a descriptive comparison.
+  function reference(x,pairs) {
+    if(x.status==='mixed'||x.minutes<10||x.evidence==='gap')return null;
+    const hits=[];
+    for(let j=pairs.length-1;j>=Math.max(0,pairs.length-40);j--){
+      const p=pairs[j];
+      if(p.stream!==x.stream||p.now.t>x.prev.t||p.now.compact||p.now.boundary||
+        p.now.model!==x.now.model||p.prev.model!==x.now.model||
+        p.now.effort!==x.now.effort||p.prev.effort!==x.now.effort)break;
+      if(p.minutes<=0||p.minutes>=10||p.status==='mixed'||p.evidence==='gap')continue;
+      if(Math.abs(p.now.input-x.now.input)>x.now.input*.25)continue;
+      hits.push(p.now.hit);
+    }
+    const value=hits.length>=3?median(hits):null;
+    return {count:hits.length,median:value,change:value==null?null:x.now.hit-value};
+  }
+  function build(data) {
+    const pairs=[];
+    const timeline=data.streams.filter(s=>s.src==='Codex').flatMap(s=>s.requests).sort((a,b)=>a.t-b.t);
+    for(const s of data.streams) {
+      const a=s.requests;
+      for(let i=1;i<a.length;i++) {
+        const prev=a[i-1],now=a[i],next=a[i+1];
+        const minutes=(now.t-prev.t)/MIN;
+        const flags=[];
+        const turn=!!prev.turn&&!!now.turn;
+        const marked=now.file===prev.file && now.mark>prev.mark;
+        const evidence=turn?(prev.turn===now.turn?'same':'turn'):(marked?'user':'gap');
+        if(evidence==='same')flags.push('same');
+        if (now.compact) flags.push('compact');
+        if (now.boundary) flags.push('broken');
+        if (now.model && prev.model && now.model!==prev.model) flags.push('model');
+        if (!now.model || !prev.model) flags.push('unknown');
+        if (now.effort && prev.effort && now.effort!==prev.effort) flags.push('effort');
+        if (Math.abs(now.input-prev.input)>prev.input*.25) flags.push('size');
+        if (prev.hit<.5) flags.push('base');
+        if (s.agent) flags.push('side');
+        if (minutes<=0) flags.push('time');
+        const following=next && next.t>now.t && next.t-now.t<=10*MIN &&
+          (!next.turn||!now.turn||next.turn===now.turn) && !(next.file===now.file&&next.mark>now.mark) &&
+          !next.compact && !next.boundary && next.model===now.model &&
+          (!next.effort||!now.effort||next.effort===now.effort) && Math.abs(next.input-now.input)<=now.input*.25 ? next:null;
+        const status=flags.length?'mixed':now.hit>=.5?'warm':!following?'open':following.hit>=.8?'rebound':'stays';
+        const meter=s.src==='Codex' && minutes>=1 ? quota(s,now,timeline):null;
+        const pair={id:'T'+String(s.n).padStart(2,'0')+'-'+i,stream:s.n,src:s.src,prev,now,next:following,
+          status,minutes,flags,evidence,meter,drop:prev.hit-now.hit};
+        pair.reference=reference(pair,pairs);pairs.push(pair);
+      }
+    }
+    return pairs;
+  }
+  function pick(pairs,{gap=60,min=20000,source='',boundary=false}={}){
+    return pairs.filter(x=>x.minutes>=gap&&x.prev.input>=min&&(!source||x.src===source)&&
+      (!boundary||x.evidence==='turn'||x.evidence==='user'));
+  }
+  const median=arr=>{let n=arr.length;if(!n)return null;const a=[...arr].sort((a,b)=>a-b);return (a[(n-1)>>1]+a[n>>1])/2;};
+  function stats(list) {
+    const valid=list.filter(x=>x.status!=='mixed'),low=valid.filter(x=>x.now.hit<.5);
+    return {total:list.length,ok:valid.length,mixed:list.length-valid.length,low:low.length,
+      rebound:valid.filter(x=>x.status==='rebound').length,
+      uncached:valid.reduce((sum,x)=>sum+x.now.uncached,0),median:median(valid.map(x=>x.now.hit))};
+  }
+  const bins=[0,5,30,60,120,240,720,Infinity];
+  function distribution(list) {
+    return bins.slice(0,-1).map((from,i)=>({from,to:bins[i+1],...stats(list.filter(x=>x.minutes>=from&&x.minutes<bins[i+1]))}));
+  }
+  return {parse,parseBlobs,build,pick,stats,distribution,pct,numeric,counters,date,median};
+})();
+if(typeof module!=='undefined' && module.exports)module.exports=ColdTurn;
+
+self.onmessage=async event=>{
+  try{
+    const data=await ColdTurn.parseBlobs(event.data,progress=>self.postMessage({progress}));
+    self.postMessage({data});
+  }catch(error){self.postMessage({error:error.message==='CAP'?'CAP':'READ'});}
+};
+</script><script>'use strict';
+// Accept only whitelisted, non-identifying display fields. No session objects, links or log text.
+function setCard({source,example,rates,mixed}){
+ const dialog=$('card'),canvas=$('card-view'),open=$('preview-card'),save=$('save-card');
+ if(!dialog.showModal||!canvas.toBlob){open.hidden=true;return}
+ const client=source==='Claude Code'?'Claude Code':'Codex';
+ const values=[0,1,2].map(i=>Number.isFinite(rates[i])&&rates[i]>=0&&rates[i]<=1?rates[i]:null);
+ const labels=zh?['中断前','回来首条','紧接着']:['Before','First back','Next'];
+ const tag=example?t('Sample data','演示数据'):t('Local log','本机日志');
+ const caution=mixed?t('Comparability warning. Check the model and context before comparing.','可比性存疑，请先核对模型和上下文。'):
+  values[2]==null?t('No comparable next request within ten minutes.','十分钟内没有可比的后续请求。'):
+  t('One interval. Cache hit rates cannot establish a charge.','仅展示一次间隔。命中率无法证明实际扣费。');
+ if(dialog.open)dialog.close();
+ const clear=()=>{canvas.width=1280;canvas.removeAttribute('aria-label');$('card-msg').textContent=''};
+ clear();
+ dialog.onclose=()=>{if(!dialog.open)clear()};
+ $('close-card').onclick=()=>dialog.close();
+ $('see-personal').onclick=()=>dialog.close();
+ open.onclick=()=>{
+  clear();
+  const c=canvas.getContext('2d');
+  if(!c){$('msg').textContent=t('This browser can’t draw a PNG.','当前浏览器无法生成 PNG。');return}
+  const ink='#eff9ee',soft='#bfdbce',lime='#c7f59c',amber='#ffad7c';
+  const text=(s,x,y,size,weight,color,align='left',max=1160)=>{
+   c.fillStyle=color;c.textAlign=align;c.font=weight+' '+size+'px "Segoe UI","Microsoft YaHei",Arial,sans-serif';
+   c.fillText(s,x,y,max);
+  };
+  const line=(x1,y1,x2,y2,color,w=2)=>{
+   c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+  };
+  const grad=c.createLinearGradient(0,50,1250,720);grad.addColorStop(0,'#103d33');grad.addColorStop(1,'#082d27');c.fillStyle=grad;c.fillRect(0,0,1280,720);
+  text(t('Input cache hit rate','输入缓存命中率'),64,96,56,650,ink);
+  text(client+'   /   '+tag,1216,88,30,600,lime,'right',474);
+  line(64,140,1216,140,'#416258');
+  const centers=[238,640,1042],floor=479;
+  values.forEach((v,i)=>{
+   const mid=centers[i],h=v===null?0:Math.round(213*v),x=mid-103;
+   const col=v===null?soft:(v<.50?amber:lime);
+   c.fillStyle='#254e43';c.fillRect(x,266,206,213);
+   if(h){c.fillStyle=col;c.fillRect(x,floor-h,206,h)}
+   text(C.pct(v),mid,233,57,620,col,'center',320);
+   text(labels[i],mid,529,31,550,ink,'center',320);
+  });
+  line(64,572,1216,572,'#416258');
+  text(caution,64,623,27,480,mixed?amber:soft);
+  text('ColdTurn',64,680,31,670,lime);
+  text('coldturn.loftydahlia2.chatgpt.site',1216,678,25,480,soft,'right');
+  canvas.setAttribute('aria-label',client+' · '+tag+' · '+values.map((v,i)=>labels[i]+' '+C.pct(v)).join(', ')+'. '+caution);
+  dialog.showModal();
+ };
+ save.onclick=()=>{
+  if(!dialog.open)return;
+  canvas.toBlob(blob=>{
+   if(!dialog.open||!blob){
+    if(dialog.open)$('card-msg').textContent=t('Couldn’t save the image. Try a different browser.','图片保存失败，请换个浏览器重试。');
+    return;
+   }
+   const a=document.createElement('a'),url=URL.createObjectURL(blob);
+   a.href=url;a.download='ColdTurn-'+(example?'sample-':'')+'cache'+(zh?'-zh':'')+'.png';
+   a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  },'image/png');
+ };
+}
+
+'use strict';
+const $=id=>document.getElementById(id), zh=document.documentElement.lang==='zh-CN';
+const t=(en,cn)=>zh?cn:en, C=ColdTurn;
+const pairs=C.pick(C.build(C.parse(coldTurnSamples())));
+const demos=[pairs.find(x=>x.src==='Codex'&&x.minutes===180),pairs.find(x=>x.src==='Claude Code'&&x.status==='rebound')||pairs.find(x=>x.src!=='Codex'&&x.status==='rebound'),pairs.find(x=>x.flags.includes('model'))];
+let reader;
+function cancel(){if(reader){reader.terminate();reader=null;}document.body.classList.remove('drop');$('pick').removeAttribute('aria-busy');}
+function show(x,i=-1,fixture=false){
+ const sample=i>=0||fixture;
+ $('type').textContent=(sample?t('Sample','演示'):t('Your file','所选日志'))+' · '+x.src;
+ $('gap').textContent=(x.minutes>=120?+(x.minutes/60).toFixed(1)+t('h',' 小时'):Math.floor(x.minutes)+t('m',' 分钟'))+t(' gap','间隔');
+ $('value').textContent=C.numeric(x.now.uncached);
+ const labels=zh?['中断前','回来首条','紧接着']:['Before','First back','Next'];
+ const points=[x.prev,x.now,x.next];
+ setCard({source:x.src,example:sample,rates:points.map(v=>v?.hit),mixed:x.status==='mixed'});
+ const svg=(name,attrs,txt)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt)e.textContent=txt;return e};
+ const plot=svg('svg',{viewBox:'0 0 452 187',role:'img','aria-label':t('Input cache reuse','输入缓存命中率')+' · '+points.map((p,j)=>labels[j]+' '+C.pct(p?.hit)).join(', ')});
+ const coords=points.map((p,j)=>p?[59+j*167,135-92*p.hit]:null);
+ plot.append(svg('path',{d:'M18 43H434M18 89H434M18 135H434',stroke:'#ffffff25','stroke-dasharray':'4 4'}));
+ plot.append(svg('polyline',{points:coords.filter(Boolean).map(q=>q.join(',')).join(' '),stroke:'#c2f69c','stroke-width':3,'stroke-linejoin':'round',fill:'none'}));
+ points.forEach((p,j)=>{
+   const [cx,cy]=coords[j]||[59+j*167,98];
+   if(p)plot.append(svg('circle',{cx,cy,r:6,stroke:'#123d34','stroke-width':1.65,fill:p.hit<.5?'#ffad7c':'#c5f99b'}));
+   plot.append(svg('text',{x:cx,y:cy-15,'text-anchor':'middle',fill:'#f6fff1','font-weight':'600','font-size':'19'},C.pct(p?.hit)));
+   plot.append(svg('text',{x:cx,y:170,'text-anchor':'middle',fill:'#d2eadd','font-size':'17'},labels[j]));
+ });
+ $('plot').replaceChildren(plot);
+ const details={
+  warm:t('The first request back reused at least half of its input. Other activity may affect your quota.','首条请求复用了至少一半的输入。其他活动也可能影响额度。'),
+  rebound:t('Cache reuse fell, then recovered on the next request. These counts can’t tell you what you were charged.','缓存命中率先下降，紧接着又回升。这组读数不能确定实际扣费。'),
+  mixed:x.flags.includes('model')?t('The model changed between requests. Compare requests using the same model before drawing a conclusion.','两次请求之间换了模型。应先找同一模型的记录做对照。'):t('These records are hard to compare. Check the turn boundary, input size and model before interpreting the drop.','这几条记录很难直接比较，请先检查轮次、输入规模和模型。'),
+  stays:t('Reuse stayed below 80% on the next request. Check whether the context changed.','下一条请求的命中率仍低于 80%。请核对上下文是否发生变化。'),
+  open:t('The first read was low. There’s no comparable follow-up within ten minutes to check for a recovery.','首条命中率较低，十分钟内没有可比的后续请求，暂时无法判断是否回升。')
+ };
+ $('insight').textContent=details[x.status];
+ document.querySelectorAll('[data-sample]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ $('clear').hidden=sample&&i>=0;
+}
+function reset(i=0){cancel();$('msg').textContent='';$('local').value='';show(demos[i],i);}
+function load(file){
+ if(!file)return;reset();const info=$('msg');
+ if(!/\.(jsonl|ndjson)$/i.test(file.name)){info.textContent=t('Choose a .jsonl or .ndjson file.','请选择 .jsonl 或 .ndjson 文件。');return}
+ if(file.size>512*1024*1024){info.textContent=t('Choose a log smaller than 512 MB for the web check.','网页版请选择小于 512 MB 的日志。');return}
+ info.textContent=t('Reading on this device…','正在本机读取…');$('pick').setAttribute('aria-busy','true');$('clear').hidden=false;
+ try{
+  const url=URL.createObjectURL(new Blob([$('worker').textContent],{type:'text/javascript'}));
+  reader=new Worker(url);URL.revokeObjectURL(url);
+  reader.onmessage=e=>{
+   if(e.data.progress)return;
+   cancel();
+   if(!e.data.data){info.textContent=t('Can’t read this file. Try a smaller session with fewer than 250,000 records.','读取失败。请试用少于 25 万条记录的较小文件。');return}
+   const d=e.data.data,p=C.build(d),q=C.pick(p),choices=q.length?q:p;
+   if(!p.length){info.textContent=t('No pair found. Look for a session with at least two requests that include usage counts.','未找到可配对的记录，请选择至少有两条用量记录的会话。');return}
+   choices.sort((a,b)=>Number(a.status==='mixed')-Number(b.status==='mixed')||b.now.uncached-a.now.uncached);
+   show(choices[0],-1,d.counts.example);
+   const skip=d.counts.invalid+d.counts.malformed+d.counts.oversize;
+   info.textContent=(q.length?t('Showing one of '+q.length+' qualifying gaps.','共 '+q.length+' 段符合条件的间隔，已展示其中一段。'):t('No long gap matched. Checked all adjacent requests.','未找到满足条件的长间隔，已检查相邻请求。'))+(skip?t(' Skipped '+skip+' incomplete rows.','跳过 '+skip+' 条不完整记录。'):'');
+   if(innerWidth<890)$('chart').scrollIntoView({block:'center'});
+  };
+  reader.onerror=()=>{cancel();info.textContent=t('Local reading failed. Try current desktop Chrome or Edge.','无法本地读取，请使用新版桌面 Chrome 或 Edge。')};
+  reader.postMessage([file]);
+ }catch{cancel();info.textContent=t('Local reading is unavailable in this browser.','当前浏览器不支持本地读取。')}
+}
+$('pick').onclick=()=>$('local').click();
+$('local').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+$('clear').onclick=()=>reset();
+document.querySelectorAll('[data-sample]').forEach((b,i)=>b.onclick=()=>reset(i));
+window.ondragover=e=>{e.preventDefault();document.body.classList.add('drop')};
+window.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drop')};
+window.ondrop=e=>{e.preventDefault();cancel();if(e.dataTransfer.files.length===1)load(e.dataTransfer.files[0]);else $('msg').textContent=t('Choose one log per free check.','免费检查每次可选择一份日志。')};
+window.addEventListener('pagehide',()=>reset());
+reset();
+
+</script></body></html>
+
