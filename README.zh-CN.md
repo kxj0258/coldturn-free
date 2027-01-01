@@ -32,8 +32,23 @@ Codex 的输入已包含缓存读取。Claude Code 需要把新输入、缓存�
 
 免费版每份日志展示一条结果。先找间隔至少一小时、前一次输入至少两万个 token 的请求，优先从可比记录中选出未命中输入最大的一条。没有符合条件的间隔时，会检查全部相邻记录。缺少下一条可比请求时，命中率留空，不按零计算。
 
+## 手里只有计数，能不能复算？
+
+两次请求的缓存命中率分别为 90% 和 0%，合起来就是 45% 吗？这得看两次请求各有多少输入。
+
+下载仓库源码，在仓库根目录选一行运行。下面是两种客户端的模拟计数。[计算脚本](skills/cache-read-check/scripts/read_rate.py)只需 Python 3.8 或更高版本，无需联网或安装额外的包。
+
+```text
+python skills/cache-read-check/scripts/read_rate.py claude 600,9000,400 100,0,0
+python skills/cache-read-check/scripts/read_rate.py codex 10000,9000 100,0
+```
+
+两种写法都会得到相同的结果。两次请求共输入 10,100 个 token，其中 9,000 个来自缓存，合计命中率为 **89.11%**。
+
+用 Claude Code 时，也可以把[技能目录](skills/cache-read-check)复制到自己项目的 `.claude/skills/cache-read-check/`，再用 `/cache-read-check` 试算上面的例子。发到聊天框的数字会交给聊天服务商。需要保密的计数请用本地脚本或浏览器版核对。v1.0 的发布包里是浏览器版，技能可从本仓库源码获取。
+
 ## 隐私与版本
 
 HTML 内含解析器和界面。文件只在浏览器内存中读取，对话不会发给 ColdTurn 或模型。检查完清除文件或关闭页面即可。打开演示、原帖等外部链接需要联网。请勿把原始日志公开贴到问题区，反馈问题时建议只提供计数和模拟示例。
 
-本包只含免费检查器。[个人版](https://coldturn.loftydahlia2.chatgpt.site/zh?src=github#personal)定价 9 美元，一次买断，增加批量核对、短间隔对照、CSV 和脱敏工单导出。ColdTurn 是独立软件，与 OpenAI 和 Anthropic 均无隶属关系。
+仓库中的浏览器检查器和技能都可以免费使用。[个人版](https://coldturn.loftydahlia2.chatgpt.site/zh?src=github#personal)定价 9 美元，一次买断，增加批量核对、短间隔对照、CSV 和脱敏工单导出。ColdTurn 是独立软件，与 OpenAI 和 Anthropic 均无隶属关系。
